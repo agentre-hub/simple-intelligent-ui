@@ -57,6 +57,8 @@ describe("React CardView & InlineCardMessage new features", () => {
     expect(html).toContain('type="range"');
     expect(html).toContain('type="number"');
     expect(html).toContain("hc-slider");
+    // Value bubble is centered over the thumb, whose center never reaches the track ends
+    expect(html).toMatch(/hc-slider-bubble" style="left:calc\(50% \+ 0px\)"/);
     expect(html).not.toContain("<calc");
 
     // Restoring draft via initialValues updates formulas immediately
@@ -69,7 +71,7 @@ describe("React CardView & InlineCardMessage new features", () => {
     expect(draftHtml).toContain("Approve 10 USD");
   });
 
-  it("evaluates frozen cards using submitted values and shows 已发送 in Chinese messages", () => {
+  it("evaluates frozen cards using submitted values and shows 已提交 in Chinese messages", () => {
     const card = parseCard(`<card title="Order">
 <slider name="qty" label="Quantity" min="1" max="10" default="1" />
 <stat label="Total" value="{qty * 100}" unit="元" />
@@ -86,7 +88,7 @@ describe("React CardView & InlineCardMessage new features", () => {
     };
     const html = renderToStaticMarkup(<CardView record={record} messages={ZH_CARD_MESSAGES} />);
     expect(html).toContain("700");
-    expect(html).toContain("已发送");
+    expect(html).toContain("已提交");
     expect(html).toContain("hc-disabled");
   });
 
@@ -125,14 +127,14 @@ describe("React CardView & InlineCardMessage new features", () => {
     expect(html).toContain("Latency vs Load");
   });
 
-  it("gates external https images by default (imagePolicy='click') and allows safe data:image via <img>", () => {
+  it("gates external https images with imagePolicy='click' and allows safe data:image via <img>", () => {
     const card = parseCard(`<card title="Media">
 ![Architecture](https://cdn.example.com/arch.png)
 <item thumb="https://cdn.example.com/thumb.png" title="Preview" />
 </card>`);
 
-    // Default imagePolicy="click": NO <img src="https://..."> rendered before click
-    const clickHtml = renderToStaticMarkup(<CardView card={card} />);
+    // imagePolicy="click": no <img src="https://..."> rendered before click
+    const clickHtml = renderToStaticMarkup(<CardView card={card} imagePolicy="click" />);
     expect(clickHtml).not.toContain('<img class="hc-img"');
     expect(clickHtml).not.toContain('<img class="hc-item-thumb"');
     expect(clickHtml).toContain("Architecture");
@@ -140,11 +142,11 @@ describe("React CardView & InlineCardMessage new features", () => {
     expect(clickHtml).toContain(DEFAULT_CARD_MESSAGES.loadImage);
 
     // Chinese load button label
-    const clickZh = renderToStaticMarkup(<CardView card={card} messages={ZH_CARD_MESSAGES} />);
+    const clickZh = renderToStaticMarkup(<CardView card={card} messages={ZH_CARD_MESSAGES} imagePolicy="click" />);
     expect(clickZh).toContain("加载图片");
 
-    // imagePolicy="auto": renders <img> directly
-    const autoHtml = renderToStaticMarkup(<CardView card={card} imagePolicy="auto" />);
+    // Default (imagePolicy="auto"): renders <img> directly
+    const autoHtml = renderToStaticMarkup(<CardView card={card} />);
     expect(autoHtml).toContain('<img class="hc-img" src="https://cdn.example.com/arch.png"');
     expect(autoHtml).toContain('<img class="hc-item-thumb" src="https://cdn.example.com/thumb.png"');
 

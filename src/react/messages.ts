@@ -102,7 +102,7 @@ export const ZH_CARD_MESSAGES: CardMessages = {
   minValue: "不能小于 {value}",
   maxValue: "不能大于 {value}",
   selectDate: "选择日期",
-  submitted: "已发送",
+  submitted: "已提交",
   ended: "已结束",
   writingCard: "正在写卡片…",
   selectedCount: "已选 {count} 项",

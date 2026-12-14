@@ -417,7 +417,7 @@ Embed `{formula}` expressions in display component attributes, Markdown prose, a
 
 Both `<CardView />` and `<InlineCardMessage />` support host customization without CSS hacks:
 
-- `imagePolicy?: "click" | "auto"` (default `"click"`): gates external `https://` images and thumbnails behind an alt + host card with a load button (no network request before click). `data:image` URLs are allowed only for `png`, `jpeg`, `gif`, `webp`, and `svg+xml` via `<img>`.
+- `imagePolicy?: "auto" | "click"` (default `"auto"`): `"click"` gates external `https://` images and thumbnails behind an alt + host card with a load button (no network request before click). `data:image` URLs are allowed only for `png`, `jpeg`, `gif`, `webp`, and `svg+xml` via `<img>`.
 - `initialValues` / `values`: restore and sync local field drafts while recomputing formulas immediately.
 - `disabledReason?: string`: disables action buttons and displays the reason while keeping fields and live formulas usable (e.g. archived or read-only sessions).
 - `renderIcon`, `renderMarkdown`, `messages` (`DEFAULT_CARD_MESSAGES` / `ZH_CARD_MESSAGES`), `t`, `onOpenUrl`.

@@ -4,7 +4,7 @@ All notable changes to `simple-intelligent-ui` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.2.0-agentre.0] - 2026-12-14
+## [Unreleased]
 
 ### Added
 
@@ -19,14 +19,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   - `<steps><step title="…">…</step></steps>` clickable multi-step walkthrough preserving active step position during streaming.
   - Computed `<trend x="field" from to [points]><series label value="{…}" /></trend>` sampling 2–100 points (default 40) with live current-`x` marker.
 - **Host integration & image privacy**:
-  - `imagePolicy?: "click" | "auto"` (default `"click"`) gating external `https://` images and item thumbnails behind an alt + host load button; `data:image` restricted to `png`, `jpeg`, `gif`, `webp`, and `svg+xml` via `<img>`.
+  - `imagePolicy?: "click" | "auto"` (default `"auto"`, today's behavior); `"click"` gates external `https://` images and item thumbnails behind an alt + host load button; `data:image` restricted to `png`, `jpeg`, `gif`, `webp`, and `svg+xml` via `<img>`.
   - `initialValues` and `values` props on `CardView` and `InlineCardMessage` for draft restoration.
   - `disabledReason` prop disabling action buttons with an inline reason while keeping fields and live formulas usable.
 
 ### Changed
 
-- Package `exports` now point directly to TypeScript/CSS sources (`./src/index.ts`, `./src/react/index.ts`, `./src/prompt/index.ts`, `./styles.css`) for zero-build git installs while preserving `npm run build`.
-- `ZH_CARD_MESSAGES.submitted` updated to `已发送`.
 - Updated `getCardCheatsheet` and `getCardGuide` (zh/en) with the new formula and component syntax, the rule that conclusions come from formulas over raw data, and host-neutral phrasing.
 
 ## [0.1.2] - 2026-12-14

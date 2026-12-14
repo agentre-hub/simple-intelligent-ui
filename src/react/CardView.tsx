@@ -50,6 +50,8 @@ function defaultRenderMarkdown({ text, className, inline }: CardMarkdownProps): 
   return <div className={className} style={{ whiteSpace: "pre-wrap" }}>{text}</div>;
 }
 
+/** 与 styles.css 里滑块圆点的宽度一致：圆点中心不会走到轨道两端，气泡要按它修正位置。 */
+const SLIDER_THUMB_PX = 22;
 const DEFAULT_FORMULA_CTX = evaluateCardFormulas({ body: { elements: [] } }, {});
 
 const CardRenderContext = createContext<CardRenderCtx>({
@@ -57,7 +59,7 @@ const CardRenderContext = createContext<CardRenderCtx>({
   renderMarkdown: defaultRenderMarkdown,
   formulaCtx: DEFAULT_FORMULA_CTX,
   evalText: (value) => cardText(value),
-  imagePolicy: "click",
+  imagePolicy: "auto",
   canLoadImages: true,
   actionDisabled: false,
 });
@@ -1833,7 +1835,7 @@ function CardInputControl({
       <div className="hc-slider">
         <div className="hc-slider-track-row">
           <div className="hc-slider-range-wrap">
-            <span className="hc-slider-bubble" style={{ left: `${pct}%` }} aria-hidden="true">
+            <span className="hc-slider-bubble" style={{ left: `calc(${pct}% + ${(0.5 - pct / 100) * SLIDER_THUMB_PX}px)` }} aria-hidden="true">
               {parsedNum !== undefined ? `${formatShareNumber(parsedNum)}${unit ? ` ${unit}` : ""}` : "—"}
             </span>
             <input
@@ -2207,7 +2209,7 @@ export interface CardViewProps {
   t?: CardTranslator;
   /** Optional custom link handler (defaults to window.open). */
   onOpenUrl?: (url: string) => void;
-  /** External image loading policy: "click" (default) gates external https images behind a load button; "auto" loads immediately. */
+  /** External image loading policy: "auto" (default) loads immediately; "click" gates external https images behind a load button. */
   imagePolicy?: CardImagePolicy;
   /** Disables action buttons and shows this reason while keeping fields and live formulas usable. */
   disabledReason?: string;
@@ -2236,7 +2238,7 @@ export function CardView({
   messages,
   t: translate,
   onOpenUrl,
-  imagePolicy = "click",
+  imagePolicy = "auto",
   disabledReason,
   initialValues: initialValuesProp,
   values: externalValuesProp,

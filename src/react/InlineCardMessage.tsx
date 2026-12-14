@@ -30,7 +30,7 @@ export interface InlineCardMessageProps {
   t?: CardTranslator;
   /** Optional custom link handler. */
   onOpenUrl?: (url: string) => void;
-  /** External image loading policy: "click" (default) gates external https images behind a load button; "auto" loads immediately. */
+  /** External image loading policy: "auto" (default) loads immediately; "click" gates external https images behind a load button. */
   imagePolicy?: "click" | "auto";
   /** Disables action buttons and displays this reason while keeping fields and formulas usable. */
   disabledReason?: string;

@@ -127,16 +127,4 @@ describe("simple-intelligent-ui/prompt", () => {
     }
     expect(totalExamples).toBeGreaterThanOrEqual(8);
   });
-
-  it("exports TypeScript/CSS sources directly in package.json with zero runtime dependencies and no prepare/postinstall script", () => {
-    const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as Record<string, any>;
-    expect(pkg.version).toBe("0.2.0-agentre.0");
-    expect(pkg.dependencies).toBeUndefined();
-    expect(pkg.scripts?.prepare).toBeUndefined();
-    expect(pkg.scripts?.postinstall).toBeUndefined();
-    expect(pkg.exports["."]).toMatchObject({ import: "./src/index.ts", types: "./src/index.ts" });
-    expect(pkg.exports["./react"]).toMatchObject({ import: "./src/react/index.ts", types: "./src/react/index.ts" });
-    expect(pkg.exports["./prompt"]).toMatchObject({ import: "./src/prompt/index.ts", types: "./src/prompt/index.ts" });
-    expect(pkg.exports["./styles.css"]).toBe("./styles.css");
-  });
 });
