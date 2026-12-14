@@ -34,6 +34,10 @@ export interface CardMessages {
   customPlaceholder: string;
   invalidLink: string;
   invalidLinkTitle: string;
+  loadImage: string;
+  prevStep: string;
+  nextStep: string;
+  stepOf: string;
 }
 
 /** Default English UI strings for simple-intelligent-ui/react. */
@@ -73,6 +77,10 @@ export const DEFAULT_CARD_MESSAGES: CardMessages = {
   customPlaceholder: "Write your answer to this question",
   invalidLink: "Invalid link",
   invalidLinkTitle: "Invalid link: {url}",
+  loadImage: "Load image",
+  prevStep: "Previous",
+  nextStep: "Next",
+  stepOf: "{current} / {total}",
 };
 
 /** Built-in Simplified Chinese UI strings matching DEFAULT_CARD_MESSAGES. */
@@ -94,7 +102,7 @@ export const ZH_CARD_MESSAGES: CardMessages = {
   minValue: "不能小于 {value}",
   maxValue: "不能大于 {value}",
   selectDate: "选择日期",
-  submitted: "已提交",
+  submitted: "已发送",
   ended: "已结束",
   writingCard: "正在写卡片…",
   selectedCount: "已选 {count} 项",
@@ -112,6 +120,10 @@ export const ZH_CARD_MESSAGES: CardMessages = {
   customPlaceholder: "自己写这个问题的答案",
   invalidLink: "链接无效",
   invalidLinkTitle: "链接无效：{url}",
+  loadImage: "加载图片",
+  prevStep: "上一步",
+  nextStep: "下一步",
+  stepOf: "{current} / {total}",
 };
 
 export type CardMessageKey = keyof CardMessages;

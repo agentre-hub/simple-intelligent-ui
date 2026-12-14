@@ -4,6 +4,31 @@ All notable changes to `simple-intelligent-ui` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0-agentre.0] - 2026-12-14
+
+### Added
+
+- **Safe formula engine (`src/formula.ts`, zero runtime deps, no `eval`/`new Function`)**:
+  - Pratt parser + AST interpreter supporting numbers (incl. `1e3`), single/double-quoted strings, Unicode identifiers, `+ - * / % ^` (right-associative; accepts `**` and full-width `× ÷ － （ ） ，`), comparisons (`== != < > <= >=`, `=`, `===`, `!==`), logical operators (`&& || !`, `and/or/not`), ternary `?:`, parentheses, and 14 built-in functions (`min`, `max`, `round`, `floor`, `ceil`, `abs`, `sqrt`, `pow`, `exp`, `ln`, `log10`, `sum`, `avg`, `if`).
+  - Dependency-ordered `<calc>` evaluation with isolated cycle detection, own-property-safe `Map` lookup, limits (500 chars/formula, 200 formulas/card, depth 50), and smart number formatting (up to 2 decimals, grouping for `>= 1000`, significant digits for small numbers, explicit `round()` precedence).
+  - Live `{…}` interpolation across display attributes, Markdown text, and table cells, while leaving non-formula braces (`{foo: 1}`) and code spans/fences literal.
+- **New card components**:
+  - `<slider name label min max step default unit required />` with keyboard-accessible native range, editable number box, value bubble, and 44 px touch target.
+  - `<calc name value />` hidden intermediate calculation (excluded from submit payloads).
+  - `<when test="{…}">…</when>` conditional block rendering.
+  - `<steps><step title="…">…</step></steps>` clickable multi-step walkthrough preserving active step position during streaming.
+  - Computed `<trend x="field" from to [points]><series label value="{…}" /></trend>` sampling 2–100 points (default 40) with live current-`x` marker.
+- **Host integration & image privacy**:
+  - `imagePolicy?: "click" | "auto"` (default `"click"`) gating external `https://` images and item thumbnails behind an alt + host load button; `data:image` restricted to `png`, `jpeg`, `gif`, `webp`, and `svg+xml` via `<img>`.
+  - `initialValues` and `values` props on `CardView` and `InlineCardMessage` for draft restoration.
+  - `disabledReason` prop disabling action buttons with an inline reason while keeping fields and live formulas usable.
+
+### Changed
+
+- Package `exports` now point directly to TypeScript/CSS sources (`./src/index.ts`, `./src/react/index.ts`, `./src/prompt/index.ts`, `./styles.css`) for zero-build git installs while preserving `npm run build`.
+- `ZH_CARD_MESSAGES.submitted` updated to `已发送`.
+- Updated `getCardCheatsheet` and `getCardGuide` (zh/en) with the new formula and component syntax, the rule that conclusions come from formulas over raw data, and host-neutral phrasing.
+
 ## [0.1.2] - 2026-12-14
 
 ### Fixed
