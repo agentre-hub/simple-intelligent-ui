@@ -6,7 +6,7 @@
  * 宽松原则：写错了不吃亏——能用的部分照常显示，问题记进 issues；不认识的属性忽略，漏了结束标签到结尾补上，
  * 解析不了的部分当普通文字。只有 T 写法；另外代码块里只有一张 `<card>…</card>`、没有别的内容时也当卡片（模型常这么包）。
  */
-import type { Card, CardActionResult, CardBadge, CardBadgeTone, CardBarItem, CardBars, CardButton, CardCalloutTone, CardElement, CardInlineSource, CardItem, CardShare, CardShareItem, CardShareStyle, CardSlider, CardStat, CardStatTone, CardState, CardStepItem, CardTable, CardText, CardTextWithBadges, CardTimeline, CardTimelineEvent, CardTrend, CardTrendFormulaSeries, CardTrendPoint, CardTrendSeries, CardTrendStyle } from "./types.js";
+import type { Card, CardActionResult, CardBadge, CardBadgeTone, CardBarItem, CardButton, CardCalloutTone, CardElement, CardInlineSource, CardItem, CardShare, CardShareItem, CardShareStyle, CardSlider, CardStatTone, CardState, CardStepItem, CardTable, CardText, CardTextWithBadges, CardTimelineEvent, CardTrend, CardTrendFormulaSeries, CardTrendPoint, CardTrendSeries, CardTrendStyle } from "./types.js";
 import { auditCardFormulas, evaluateCardFormulas, formatFormulaValue, isValidFormulaIdentifier, unwrapFormulaBraces } from "./formula.js";
 
 /** 内部选项值：选择题开启 allow-custom 且用户选择「自己写」时使用。 */
@@ -403,7 +403,7 @@ const CHILD_TAGS_OF: Record<string, string[]> = {
   steps: ["step"],
 };
 
-function findMatchingClose(src: string, from: number, name: string, streaming = false): { body: string; end: number; closed: boolean } {
+function findMatchingClose(src: string, from: number, name: string): { body: string; end: number; closed: boolean } {
   const code = new CodeTracker(src);
   let depth = 1;
   let i = from;
@@ -1329,7 +1329,7 @@ function parseShareChildren(inner: string, ctx: Ctx): ParsedSharePart[] {
         let cInner = "";
         let next = child.end;
         if (!child.selfClosing) {
-          const found = findMatchingClose(inner, child.end, child.name, ctx.streaming);
+          const found = findMatchingClose(inner, child.end, child.name);
           if (found.closed && !found.body.includes(`<${child.name}`)) {
             cInner = found.body.trim();
             next = found.end;
@@ -1445,7 +1445,7 @@ function trendElements(ctx: Ctx, attrs: AttrMap, inner: string, alias: string | 
           let cInner = "";
           let next = child.end;
           if (!child.selfClosing) {
-            const found = findMatchingClose(inner, child.end, child.name, ctx.streaming);
+            const found = findMatchingClose(inner, child.end, child.name);
             cInner = found.closed ? found.body : "";
             next = found.end;
           }
@@ -1501,7 +1501,7 @@ function trendElements(ctx: Ctx, attrs: AttrMap, inner: string, alias: string | 
         let cInner = "";
         let next = child.end;
         if (!child.selfClosing) {
-          const found = findMatchingClose(inner, child.end, child.name, ctx.streaming);
+          const found = findMatchingClose(inner, child.end, child.name);
           cInner = found.closed ? found.body : "";
           next = found.end;
         }
@@ -1526,7 +1526,7 @@ function trendElements(ctx: Ctx, attrs: AttrMap, inner: string, alias: string | 
       if (child && TREND_POINT_TAGS.has(child.name)) {
         let next = child.end;
         if (!child.selfClosing) {
-          const found = findMatchingClose(inner, child.end, child.name, ctx.streaming);
+          const found = findMatchingClose(inner, child.end, child.name);
           next = found.end;
         }
         unknownAttrs(ctx, "point", child.attrs);
@@ -1713,7 +1713,7 @@ function timelineElements(ctx: Ctx, attrs: AttrMap, inner: string, alias: string
         let cInner = "";
         let next = child.end;
         if (!child.selfClosing) {
-          const found = findMatchingClose(inner, child.end, child.name, ctx.streaming);
+          const found = findMatchingClose(inner, child.end, child.name);
           cInner = found.closed && !found.body.includes(`<${child.name}`) ? found.body.trim() : "";
           next = found.end;
         }
@@ -1756,7 +1756,7 @@ function trendPointEntries(inner: string, ctx: Ctx): Array<{ label?: string; tok
       if (child && TREND_POINT_TAGS.has(child.name)) {
         let next = child.end;
         if (!child.selfClosing) {
-          const found = findMatchingClose(inner, child.end, child.name, ctx.streaming);
+          const found = findMatchingClose(inner, child.end, child.name);
           next = found.end;
         }
         unknownAttrs(ctx, "point", child.attrs);
@@ -1830,7 +1830,7 @@ function parseBody(body: string, ctx: Ctx): CardElement[] {
       // 行内徽标（`血常规：<badge>正常</badge>` 或 `<badge text="甲"/> 和 <badge>乙</badge>`）：这一行前后有别的字（不含紧接的其它卡片组件标签）就留在这一行里跟着文字排，只有独占一行才单独成块
       if (open.name === "badge") {
         const beforeHasText = Boolean(prose.slice(prose.lastIndexOf("\n") + 1).trim());
-        const found = open.selfClosing ? null : findMatchingClose(body, open.end, "badge", ctx.streaming);
+        const found = open.selfClosing ? null : findMatchingClose(body, open.end, "badge");
         const endPos = open.selfClosing ? open.end : (found?.closed ? found.end : open.end);
         const nl = body.indexOf("\n", endPos);
         const rest = (nl === -1 ? body.slice(endPos) : body.slice(endPos, nl)).trim();
@@ -1845,7 +1845,7 @@ function parseBody(body: string, ctx: Ctx): CardElement[] {
 
       const readInner = (): { inner: string; next: number; closed: boolean } => {
         if (open.selfClosing) return { inner: "", next: open.end, closed: true };
-        const found = findMatchingClose(body, open.end, open.name, ctx.streaming);
+        const found = findMatchingClose(body, open.end, open.name);
         if (!found.closed && !ctx.streaming) {
           issue(ctx, "missing_close_tag", `<${open.name}> 缺少结束标签 </${open.name}>，已自动补齐`);
           if (open.name === "button" || open.name === "form") ctx.interactionBroken = true;
@@ -1855,7 +1855,7 @@ function parseBody(body: string, ctx: Ctx): CardElement[] {
       // 单行控件常写成 `<stat … />` 或 `<stat …>` 不闭合：后面没有同一标签的配对就当自闭合
       const readLeaf = (): { inner: string; next: number } => {
         if (open.selfClosing) return { inner: "", next: open.end };
-        const found = findMatchingClose(body, open.end, open.name, ctx.streaming);
+        const found = findMatchingClose(body, open.end, open.name);
         if (found.closed && !found.body.includes(`<${open.name}`)) return { inner: found.body.trim(), next: found.end };
         if (!found.closed && ctx.streaming && found.body.includes("\n")) return { inner: "", next: open.end };
         if (!found.closed && !ctx.streaming && found.body.includes("\n\n")) return { inner: "", next: open.end };
@@ -1916,7 +1916,7 @@ function parseBody(body: string, ctx: Ctx): CardElement[] {
                 let label = trim(attrStr(child.attrs, "text")) ?? "";
                 let cNext = child.end;
                 if (!child.selfClosing) {
-                  const c = findMatchingClose(inner, child.end, "badge", ctx.streaming);
+                  const c = findMatchingClose(inner, child.end, "badge");
                   label = c.body.trim() || label;
                   cNext = c.end;
                 }
@@ -1933,7 +1933,7 @@ function parseBody(body: string, ctx: Ctx): CardElement[] {
                 let btnText = "";
                 let cNext = child.end;
                 if (!child.selfClosing) {
-                  const c = findMatchingClose(inner, child.end, "button", ctx.streaming);
+                  const c = findMatchingClose(inner, child.end, "button");
                   btnText = c.body.trim();
                   cNext = c.end;
                 }
@@ -2051,7 +2051,7 @@ function parseBody(body: string, ctx: Ctx): CardElement[] {
             let tagInner = "";
             let tagNext = tag.end;
             if (!tag.selfClosing) {
-              const found = findMatchingClose(body, tag.end, tag.name, ctx.streaming);
+              const found = findMatchingClose(body, tag.end, tag.name);
               tagInner = found.closed ? found.body : "";
               tagNext = found.end;
             }
@@ -2104,7 +2104,7 @@ function parseBody(body: string, ctx: Ctx): CardElement[] {
             let tagInner = "";
             let tagNext = tag.end;
             if (!tag.selfClosing) {
-              const found = findMatchingClose(body, tag.end, "event", ctx.streaming);
+              const found = findMatchingClose(body, tag.end, "event");
               tagInner = found.closed ? found.body : "";
               tagNext = found.end;
             }
@@ -2288,7 +2288,7 @@ function parseBody(body: string, ctx: Ctx): CardElement[] {
               const c = scanTagAt(inner, ci);
               if (c?.name === "col") {
                 if (c.selfClosing) { ci = c.end; continue; }
-                const cc = findMatchingClose(inner, c.end, "col", ctx.streaming);
+                const cc = findMatchingClose(inner, c.end, "col");
                 if (!cc.closed && !ctx.streaming) issue(ctx, "missing_close_tag", "<col> 缺少结束标签 </col>，已自动补齐");
                 if (cc.body.trim()) cols.push(cc.body);
                 ci = cc.end;
@@ -2547,7 +2547,7 @@ function parseBody(body: string, ctx: Ctx): CardElement[] {
                 let cInner = "";
                 let cNext = child.end;
                 if (!child.selfClosing) {
-                  const found = findMatchingClose(trimmedInner, child.end, "step", ctx.streaming);
+                  const found = findMatchingClose(trimmedInner, child.end, "step");
                   if (!found.closed && !ctx.streaming) {
                     issue(ctx, "missing_close_tag", "<step> 缺少结束标签 </step>，已自动补齐");
                   }
@@ -2607,7 +2607,7 @@ function parseBody(body: string, ctx: Ctx): CardElement[] {
             const readable = [trim(attrStr(open.attrs, "title", "label")), trim(attrStr(open.attrs, "value", "text"))].filter(Boolean).join("：");
             prose += readable || open.raw;
           } else {
-            const found = findMatchingClose(body, open.end, open.name, ctx.streaming);
+            const found = findMatchingClose(body, open.end, open.name);
             if (found.closed && /<(?:input|choice|select|multiselect|date|time|datetime|toggle|checkbox|button|form)(?=[\s/>]|$)/i.test(found.body)) {
               ctx.interactionBroken = true;
             }

@@ -53,7 +53,6 @@ const headerText = (value: unknown): string => {
   if (isText(value)) return textContent(value);
   return isObject(value) && "content" in value ? textContent(value.content) : "";
 };
-const pathWith = (path: string, suffix: string): string => `${path}${suffix}`;
 const failure = (path: string, message: string): Extract<CardValidationResult, { ok: false }> => ({ ok: false, error: { error: `${path}${message}`, path } });
 const typeFailure = (path: string, field: string): Extract<CardValidationResult, { ok: false }> => failure(path, `的 ${field} 无效`);
 
